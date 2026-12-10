@@ -1,1 +1,1 @@
-Replace the four app files in your existing GitHub Pages repository. Open the existing app online and reload. V6.1 uses new saved settings; check them before use.
+Replace the four app files in your existing GitHub Pages repository. Open the existing app online and reload. V6.2 uses new saved settings; check them before use.
