@@ -1,28 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c4c"><link rel="manifest" href="./manifest.webmanifest"><title>Solar Charge Adviser V4</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c4c"><link rel="manifest" href="./manifest.webmanifest"><title>Solar Charge Adviser V6.1</title>
 <style>body{margin:0;background:#edf3f8;font:16px system-ui,Arial;color:#142d45}.wrap{max-width:520px;margin:auto;padding:16px}.head{background:#102c4c;color:white;padding:22px;border-radius:18px}h1{font-size:25px;margin:0 0 5px}.muted{color:#64748b}.head small{color:#cbd5e1}.card{background:white;border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 3px 14px #0c294011}label{display:block;font-weight:650;margin:12px 0 6px}input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #aebdcc;border-radius:9px;font-size:17px}button{background:#145f8b;color:white;border:0;border-radius:10px;padding:12px;font-weight:700;font-size:16px;width:100%;margin-top:12px}.secondary{background:#e5f0f6;color:#174563}.big{font-size:64px;font-weight:800;color:#087a62}.bar{height:18px;background:#d9e4ed;border-radius:15px;overflow:hidden}.fill{height:100%;background:#0c9674;width:0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#edf5f8;border-radius:10px;padding:12px}.metric b{display:block;font-size:21px;margin-top:6px}.foot{font-size:13px;line-height:1.6}.status{font-size:14px}details{margin-top:12px}summary{cursor:pointer;font-weight:700} .chartkey{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:10px 0}.chartkey span{display:inline-flex;align-items:center;gap:5px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.scroll{overflow-x:auto} .notice{background:#fff5df;padding:10px;border-radius:9px;font-size:14px}a{color:#145f8b}</style></head><body><main class="wrap">
-<header class="head"><h1>☀️ Solar Charge Adviser <span style="font-size:13px">V4</span></h1><small>Heywood · 3.99 kWp south · 35° · 5.0 kWh nominal battery</small></header>
+<header class="head"><h1>☀️ Solar Charge Adviser <span style="font-size:13px">V6.1</span></h1><small>Heywood · 3.99 kWp south · 35° · 5.0 kWh nominal battery</small></header>
 <section class="card"><div class="muted">Tomorrow's forecast</div><div class="metrics" style="margin-top:12px"><div class="metric">Solar generation<b id="solar">—</b></div><div class="metric">Risk-adjusted solar<b id="adjusted">—</b></div></div><p class="status" id="status">Fetching forecast…</p><button id="refresh">Refresh live forecast</button></section>
-<section class="card"><label for="soc">Current battery charge (%)</label><input id="soc" type="number" min="10" max="99" value="85"><label for="use">House consumption 05:30–23:30 (kWh)</label><input id="use" type="number" min="0" max="30" step="0.5" value="9.5"><p class="foot muted">Exclude battery charging. Initial estimate: 9.5 kWh. We spread consumption across the day using an adjustable estimated hourly profile.</p>
-<details><summary>Testing: simulate a different solar forecast</summary><label for="test">Manual solar generation (kWh, blank = live)</label><input id="test" type="number" min="0" max="40" step="0.5" placeholder="e.g. 10"><p class="foot muted">Testing scales tomorrow's forecast hourly shape to this total; it is not a new weather forecast.</p></details>
-<details><summary>Advanced settings</summary><label for="margin">Solar forecast safety margin (%)</label><input id="margin" type="number" min="0" max="60" value="25"><label for="eff">Battery round-trip efficiency (%)</label><input id="eff" type="number" min="65" max="100" value="90"><label for="yield">PV performance factor (%)</label><input id="yield" type="number" min="40" max="110" value="80"><label for="morning">Share of consumption 05:30–09:30 (%)</label><input id="morning" type="number" min="0" max="60" value="20"><label for="day">Share of consumption 09:30–16:30 (%)</label><input id="day" type="number" min="0" max="80" value="40"><p class="foot muted">Remaining household consumption is allocated to 16:30–23:30. Adjust from Qendercore hourly readings later.</p></details></section>
-<section class="card"><div class="muted">Recommended force-charge target</div><div class="big" id="target">—</div><div class="bar"><div class="fill" id="fill"></div></div><p id="reason">Waiting for forecast.</p><div class="metrics"><div class="metric">Grid energy to add tonight<b id="extra">—</b></div><div class="metric">Estimated charging cost<b id="cost">—</b></div><div class="metric">Modelled peak grid import<b id="peak">—</b></div><div class="metric">Modelled unused solar<b id="spill">—</b></div></div><p class="foot muted">Set target manually on Soltaro during 23:30–05:30. 10% minimum, 99% maximum. Current battery % is used for estimating the top-up cost, not to predict tomorrow's starting level.</p></section>
-<section class="card"><b>Predicted battery charge throughout tomorrow</b><p class="foot muted">Starting at the recommended overnight target. The line estimates battery charge from 05:30 to 23:30, allowing for hourly solar production and household use.</p><div class="chartkey"><span><i class="dot" style="background:#0c9674"></i>Battery %</span><span><i class="dot" style="background:#e4a12a"></i>Solar generation (kWh/h)</span></div><div class="scroll"><svg id="chart" viewBox="0 0 500 255" role="img" aria-label="Predicted battery state of charge by time" style="width:100%;min-width:310px"></svg></div><p id="chartSummary" class="foot muted">Waiting for forecast.</p><details><summary>Show hourly battery estimates</summary><div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:13px" id="hourlyTable"></table></div></details><p class="foot muted">The green line uses battery % (left axis); the gold line uses solar kWh per hour (right axis). This is a model, not live inverter data.</p></section>
-<section class="card foot"><b>How V4 works</b><p>Models each forecast hour from 05:30 to 23:30, with proportional half-hours at the start/end. Solar serves household load first, then charges the battery. Battery supplies remaining household demand down to 10%. The model compares targets from 10% to 99%, balancing overnight purchase cost, peak-rate imports and unused solar.</p><p class="notice">This is an advisory estimate, not an inverter control or a guarantee. The hourly household demand pattern is estimated. Battery power limits, unusual appliance use and solar forecast errors can change the best target. If forecasts fail, no target is issued.</p><p>Tariffs: 6.57p/kWh overnight, 28.39p/kWh peak. Your deemed FIT export payments are not reduced by actual export under the assumed arrangement. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</p></section></main>
+<section class="card"><label for="soc">Estimated battery SOC at 23:30 (%)</label><input id="soc" type="number" min="10" max="99" value="85"><label for="use">House consumption 05:30–23:30 (kWh)</label><input id="use" type="number" min="0" max="30" step="0.5" value="12"><p class="foot muted">Exclude battery charging. Winter starting estimate: 12 kWh; adjust for planned appliance use. We spread consumption across the day using an adjustable estimated hourly profile.</p>
+<details><summary>Testing: simulate a different solar forecast</summary><label for="test">Manual solar generation (kWh, blank = live)</label><input id="test" type="number" min="0" max="40" step="0.5" placeholder="e.g. 10"><p class="foot muted">Manual testing uses a representative winter-shaped hourly generation curve, independently of the live forecast. It is not a weather forecast.</p></details>
+<details><summary>Advanced settings</summary><label for="margin">Solar forecast safety margin (%)</label><input id="margin" type="number" min="0" max="60" value="25"><label for="eff">Battery round-trip efficiency (%)</label><input id="eff" type="number" min="65" max="100" value="90"><label for="yield">PV performance factor (%)</label><input id="yield" type="number" min="40" max="110" value="80"><label for="threshold">Minimum saving to reduce overnight charge (pence)</label><input id="threshold" type="number" min="0" max="100" step="1" value="10"><label for="morning">Morning consumption 05:30–09:30 (kWh)</label><input id="morning" type="number" min="0" max="10" step="0.1" value="1.0"><label for="day">Share of remaining consumption 09:30–16:30 (%)</label><input id="day" type="number" min="0" max="100" value="55"><p class="foot muted">Morning demand is independent of daily demand; remaining consumption is split between daytime and evening. These are estimated profiles, not measured household loads.</p><label for="buffer">Minimum morning SOC target (%)</label><input id="buffer" type="number" min="10" max="50" value="20"></details></section>
+<section class="card"><div class="muted">Recommended force-charge target</div><div class="big" id="target">—</div><div class="bar"><div class="fill" id="fill"></div></div><p id="reason">Waiting for forecast.</p><div class="metrics"><div class="metric">Grid energy to add tonight<b id="extra">—</b></div><div class="metric">Estimated charging cost<b id="cost">—</b></div><div class="metric">Modelled peak grid import<b id="peak">—</b></div><div class="metric">Modelled unused solar<b id="spill">—</b></div><div class="metric">Saving versus 99%<b id="saving">—</b></div><div class="metric">Cheapest safe modelled target<b id="optimal">—</b></div><div class="metric">Potential saving before 10p rule<b id="potential">—</b></div><div class="metric">Estimated SOC at 23:30<b id="ending">—</b></div></div><p class="foot muted">Set target manually on Soltaro during 23:30–05:30. 10% minimum, 99% maximum. Enter the expected battery SOC immediately before tonight’s 23:30 charging window. This is used for estimating the top-up cost, not to predict tomorrow's starting level.</p></section>
+<section class="card"><b>Predicted battery charge throughout tomorrow</b><p class="foot muted">Starting at the recommended overnight target. The line estimates battery charge from 05:30 to 23:30, allowing for hourly solar production and household use.</p><div class="chartkey"><span><i class="dot" style="background:#0c9674"></i>Battery %</span><span><i class="dot" style="background:#e4a12a"></i>Solar generation (kWh/h)</span></div><div class="scroll"><svg id="chart" viewBox="0 0 500 255" role="img" aria-label="Predicted battery state of charge by time" style="width:100%;min-width:310px"></svg></div><p id="chartSummary" class="foot muted">Waiting for forecast.</p><details><summary>Show hourly battery estimates</summary><p class="foot muted">Times show the END of each interval. For example, solar beside 17:00 was generated from 16:00 to 17:00, not after 17:00. Tap a time for the interval.</p><div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:13px" id="hourlyTable"></table></div></details><p class="foot muted">Each row labels the end of the preceding interval; a 17:00 entry is generation before 17:00. The green line uses battery % (left axis); the gold line uses solar kWh per hour (right axis). This is a model, not live inverter data.</p></section>
+<section class="card foot"><b>How V6 works</b><p>Models each forecast hour from 05:30 to 23:30, with proportional half-hours at the start/end. Solar serves household load first, then charges the battery. Battery supplies remaining household demand down to 10%. Open-Meteo preceding-hour irradiance is aligned to the actual generation interval. Morning demand defaults to 1 kWh and a 20% SOC buffer through 10:00. The model compares targets from 10% to 99%, balancing overnight purchase cost, peak-rate imports and unused solar.</p><p class="notice">This is an advisory estimate, not an inverter control or a guarantee. The hourly household demand pattern is estimated. The 10p rule compares modelled total cost against a 99% overnight charge. Battery power limits, unusual appliance use and solar forecast errors can change the best target. If forecasts fail, no target is issued.</p><p>Tariffs: 6.57p/kWh overnight, 28.39p/kWh peak. Your deemed FIT export payments are not reduced by actual export under the assumed arrangement. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>.</p></section></main>
 <script>
 const PV=3.99,CAP=5,MIN=10,MAX=99,NIGHT=.0657,PEAK=.2839,LAT=53.59,LON=-2.22;
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 let hourly=null,forecastDate='';
 function num(id,def){let v=Number($(id).value);return $(id).value.trim()!==''&&Number.isFinite(v)?v:def}
 function simulation(target, solar, demand, eff, trace=false){
- let energy=CAP*target/100, minE=CAP*MIN/100, grid=0, spill=0, points=[{time:"05:30",soc:target,solar:0}];
+ let energy=CAP*target/100, minE=CAP*MIN/100, grid=0, spill=0, points=[{time:"05:30",soc:target,solar:0,load:0,grid:0}];
  // 18 peak-rate hours: 05:30–23:30, with hourly buckets weighted at boundaries.
  for(let h=5;h<=23;h++){
    let portion=h===5||h===23?.5:1;
    let pv=(solar[h]||0)*portion, load=(demand[h]||0)*portion;
-   let net=pv-load;
+   let net=pv-load, stepGrid=0;
    if(net>=0){let stored=Math.min(net*Math.sqrt(eff),CAP*MAX/100-energy);energy+=stored;spill+=Math.max(0,net-stored/Math.sqrt(eff));}
-   else {let needed=-net, fromBattery=Math.min(needed,(energy-minE)*Math.sqrt(eff));energy-=fromBattery/Math.sqrt(eff);grid+=needed-fromBattery;}
-   if(trace)points.push({time:h===23?"23:30":String(h+1).padStart(2,"0")+":00",soc:energy/CAP*100,solar:pv});
+   else {let needed=-net, fromBattery=Math.min(needed,(energy-minE)*Math.sqrt(eff));energy-=fromBattery/Math.sqrt(eff);stepGrid=needed-fromBattery;grid+=stepGrid;}
+   if(trace)points.push({time:h===23?"23:30":String(h+1).padStart(2,"0")+":00",interval:(h===5?"05:30":String(h).padStart(2,"0")+":00")+"–"+(h===23?"23:30":String(h+1).padStart(2,"0")+":00"),soc:energy/CAP*100,solar:pv,load,grid:stepGrid});
  }
  return {grid,spill,points};
 }
@@ -44,46 +44,66 @@ function renderChart(points){
  const lowest=Math.min(...points.map(p=>p.soc)),highest=Math.max(...points.map(p=>p.soc)),last=points[points.length-1].soc;
  const reached=points.find(p=>p.soc>=98.9);
  $('chartSummary').textContent=`Lowest predicted battery: ${lowest.toFixed(0)}%. Highest: ${highest.toFixed(0)}%. At 23:30: ${last.toFixed(0)}%. `+(reached?`Reaches 99% around ${reached.time}.`:'Does not reach 99% during the modelled day.');
- table.innerHTML='<tr><th style="text-align:left">Time</th><th>Battery</th><th>Solar</th></tr>'+points.map(p=>`<tr style="border-top:1px solid #dce5eb"><td style="padding:6px 2px">${p.time}</td><td style="text-align:center">${p.soc.toFixed(0)}%</td><td style="text-align:center">${p.solar.toFixed(2)} kWh</td></tr>`).join('');
+ table.innerHTML='<tr><th style="text-align:left">End time</th><th>Battery</th><th>Solar</th><th>House</th><th>Grid</th></tr>'+points.map(p=>`<tr style="border-top:1px solid #dce5eb"><td style="padding:6px 2px" title="${p.interval||"Starting SOC"}">${p.time}</td><td style="text-align:center">${p.soc.toFixed(0)}%</td><td style="text-align:center">${p.solar.toFixed(2)}</td><td style="text-align:center">${p.load.toFixed(2)}</td><td style="text-align:center">${p.grid.toFixed(2)}</td></tr>`).join('');
 }
 
 function calc(){
- if(!hourly){renderChart(null);$('target').textContent='—';$('reason').textContent='No forecast available: use your normal inverter schedule.';return}
+ if(!hourly && $('test').value.trim()===''){renderChart(null);$('target').textContent='—';$('reason').textContent='No live forecast available. Enter a manual test value to simulate offline.';return}
  const factor=clamp(num('yield',80),40,110)/100,margin=clamp(num('margin',25),0,60)/100,eff=clamp(num('eff',90),65,100)/100;
- let solar=hourly.map(x=>Math.max(0,x)*PV*factor/1000);
+ let solar=hourly?hourly.map(x=>Math.max(0,x)*PV*factor/1000):Array(24).fill(0);
  let actual=solar.reduce((a,b)=>a+b,0);
  let test=$('test').value.trim();
- if(test!==''){let total=clamp(num('test',0),0,40);if(actual>0)solar=solar.map(v=>v*total/actual);else solar=Array.from({length:24},(_,h)=>h>=8&&h<=17?total/10:0);actual=total}
+ if(test!==''){
+   const total=clamp(num('test',0),0,40);
+   // Manual test is deliberately independent of tomorrow's weather shape.
+   // Representative long-day curve, with sunrise and sunset tails.
+   const shape=[0,0,0,0,0,0,0,0,.12,.55,.9,1.1,1.1,.9,.55,.12,0,0,0,0,0,0,0,0];
+   const sumShape=shape.reduce((a,b)=>a+b,0);
+   solar=shape.map(v=>total*v/sumShape);
+   actual=total;
+ }
  let adjusted=solar.map(v=>v*(1-margin));
- let use=clamp(num('use',9.5),0,30), morning=clamp(num('morning',20),0,60)/100,day=clamp(num('day',40),0,80)/100;
- if(morning+day>1){day=1-morning}
+ let use=clamp(num('use',12),0,30), morning=clamp(num('morning',1),0,use), day=clamp(num('day',55),0,100)/100;
  const demand=Array(24).fill(0);
- // 4 hours morning, 7 hours daylight, 7 hours evening. Each hourly interval gets a consistent load rate.
  for(let h=5;h<=23;h++){
-  let rate=h<9?use*morning/4:h<16?use*day/7:use*(1-morning-day)/7;
-  // Boundary 05:30 and 23:30 are half-hour intervals, so adjust hourly rates to preserve group totals.
-  demand[h]=rate;
+   const m=h===5?.5:h<9?1:h===9?.5:0;
+   const d=h===9?.5:h>9&&h<16?1:h===16?.5:0;
+   const portion=h===5||h===23?.5:1;
+   const e=portion-m-d;
+   demand[h]=(m*morning/4+d*(use-morning)*day/7+e*(use-morning)*(1-day)/7)/portion;
  }
- // Re-normalize to 9.5 kWh over 05:30–23:30.
- let sum=0;for(let h=5;h<=23;h++)sum+=demand[h]*(h===5||h===23?.5:1);
- demand.forEach((v,i)=>demand[i]=sum?use*v/sum:0);
- let best=null;
- for(let t=MIN;t<=MAX;t++){
-  let sim=simulation(t,adjusted,demand,eff);
-  // Costs: grid charge from 10% floor to target (conservative starting-state assumption).
-  let overnight=(t-MIN)/100*CAP/Math.sqrt(eff);
-  let score=overnight*NIGHT+sim.grid*PEAK;
-  if(!best||score<best.score-0.00001)best={target:t,score,...sim};
- }
- // Prefer rounding UP to 5% without exceeding 99%, for simple inverter entry.
- let t=Math.min(MAX,Math.ceil(best.target/5)*5),sim=simulation(t,adjusted,demand,eff,true);
- let soc=clamp(num('soc',85),MIN,MAX),extra=Math.max(0,t-soc)/100*CAP/Math.sqrt(eff);
- $('solar').textContent=actual.toFixed(1)+' kWh';$('adjusted').textContent=(actual*(1-margin)).toFixed(1)+' kWh';
- $('target').textContent=t+'%';$('fill').style.width=t+'%';
- $('extra').textContent=extra.toFixed(2)+' kWh';$('cost').textContent='£'+(extra*NIGHT).toFixed(2);
- $('peak').textContent=sim.grid.toFixed(2)+' kWh';$('spill').textContent=sim.spill.toFixed(2)+' kWh';
- renderChart(sim.points);
- $('reason').textContent=(test!==''?'TEST SCENARIO · ':'')+(t>=99?'Charge to your 99% maximum.':`Charge to ${t}% and leave ${((MAX-t)/100*CAP).toFixed(2)} kWh room below 99%.`)+(soc>=t?' Battery already at or above target; no force-charge top-up needed.':'');
+  // Evaluate only inverter-friendly targets; 99% is always an explicit candidate.
+  const candidates=[...Array.from({length:18},(_,i)=>10+i*5),99];
+  const evaluate=t=>{
+   const sim=simulation(t,adjusted,demand,eff,true);
+   // Common 10% baseline is excluded: it cancels in the cost comparison.
+   const overnight=(t-MIN)/100*CAP/Math.sqrt(eff);
+   return {target:t,score:overnight*NIGHT+sim.grid*PEAK,...sim};
+  };
+  const full=evaluate(99);
+  const buffer=clamp(num('buffer',20),10,50);
+  const evaluated=candidates.map(evaluate);
+  const safe=evaluated.filter(c=>c.points.filter(p=>p.time<='10:00').every(p=>p.soc>=buffer-1e-8));
+  const optimal=(safe.length?safe:[full]).reduce((a,b)=>b.score<a.score?b:a);
+  const threshold=clamp(num('threshold',10),0,100)/100;
+  const chosen=(full.score-optimal.score>=threshold-1e-9)?optimal:full;
+  const t=chosen.target,sim=simulation(t,adjusted,demand,eff,true);
+  const saving=Math.max(0,full.score-chosen.score);
+  let soc=clamp(num('soc',85),MIN,MAX),extra=Math.max(0,t-soc)/100*CAP/Math.sqrt(eff);
+  $('solar').textContent=actual.toFixed(1)+' kWh';$('adjusted').textContent=(actual*(1-margin)).toFixed(1)+' kWh';
+  $('target').textContent=t+'%';$('fill').style.width=t+'%';
+  $('extra').textContent=extra.toFixed(2)+' kWh';$('cost').textContent='£'+(extra*NIGHT).toFixed(2);
+  $('peak').textContent=sim.grid.toFixed(2)+' kWh';$('spill').textContent=sim.spill.toFixed(2)+' kWh';
+  $('saving').textContent=(saving*100).toFixed(1)+'p';
+  $('optimal').textContent=optimal.target+'%';
+  $('potential').textContent=(Math.max(0,full.score-optimal.score)*100).toFixed(1)+'p';
+  $('ending').textContent=sim.points.at(-1).soc.toFixed(0)+'%';
+  renderChart(sim.points);
+  const theoreticalSaving=Math.max(0,(full.score-optimal.score)*100);
+  $('reason').textContent=(test!==''?'V6 MANUAL WINTER TEST · ':'')+
+    (t===99?`Recommend 99%. Cheapest calculated target: ${optimal.target}%, with ${theoreticalSaving.toFixed(1)}p potential saving; ${theoreticalSaving+0.00001<threshold*100?'below your '+Math.round(threshold*100)+'p threshold':'99% is tied for lowest cost'}.`:
+    `Recommend ${t}%. Modelled saving versus 99%: ${(saving*100).toFixed(1)}p. This leaves ${((MAX-t)/100*CAP).toFixed(2)} kWh room for sunshine.`)+
+    (soc>=t?' Battery already at or above target; no force-charge top-up needed.':'');
 }
 async function refresh(){
  hourly=null;$('status').textContent='Fetching tomorrow’s hourly solar forecast…';calc();
@@ -94,17 +114,18 @@ async function refresh(){
  const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()+86400000));
  const date=p.find(x=>x.type==='year').value+'-'+p.find(x=>x.type==='month').value+'-'+p.find(x=>x.type==='day').value;
  const arr=Array(24).fill(null);
- d.hourly.time.forEach((s,i)=>{if(s.startsWith(date)){const h=Number(s.slice(11,13));if(h>=0&&h<24)arr[h]=d.hourly.global_tilted_irradiance[i]}});
+ d.hourly.time.forEach((s,i)=>{if(s.startsWith(date)){const h=Number(s.slice(11,13));if(h>=1&&h<24)arr[h-1]=d.hourly.global_tilted_irradiance[i]}});
+ const next=d.hourly.time.indexOf(date+'T23:00')+1; if(next>0)arr[23]=d.hourly.global_tilted_irradiance[next];
  if(arr.some(v=>!Number.isFinite(v)))throw Error('Incomplete hourly forecast');
  hourly=arr;forecastDate=date;
  $('status').textContent='Forecast '+date+' · Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});calc();
  }catch(e){$('status').textContent='Forecast error: '+e.message;calc()}
 }
-['soc','use','test','margin','eff','yield','morning','day'].forEach(id=>{
- if(id!=='test')$(id).value=localStorage.getItem('sca3_'+id)??$(id).value;
- $(id).addEventListener('input',()=>{if(id!=='test')localStorage.setItem('sca3_'+id,$(id).value);calc()});
+['soc','use','test','margin','eff','yield','threshold','morning','day','buffer'].forEach(id=>{
+ if(id!=='test')$(id).value=localStorage.getItem('sca6_'+id)??$(id).value;
+ $(id).addEventListener('input',()=>{if(id!=='test')localStorage.setItem('sca6_'+id,$(id).value);calc()});
 });
 $('refresh').addEventListener('click',refresh);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 refresh();
 </script></body></html>
